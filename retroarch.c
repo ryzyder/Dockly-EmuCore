@@ -4922,6 +4922,13 @@ bool command_event(enum event_command cmd, void *data)
 #endif
          break;
       case CMD_EVENT_QUIT:
+#ifdef DOCKLY_EMUCORE
+         {
+            extern bool android_dockly_confirm_quit(void);
+            if (android_dockly_confirm_quit())
+               return true;
+         }
+#endif
          if (!retroarch_main_quit_staged())
             return false;
          break;

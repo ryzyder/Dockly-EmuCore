@@ -9442,6 +9442,15 @@ static enum runloop_state_enum runloop_check_state(
          }
       }
 
+#ifdef DOCKLY_EMUCORE
+      /* Select+Start / Atras: dialogo nativo en vez de salir directo. */
+      if (trig_quit_key)
+      {
+         extern bool android_dockly_confirm_quit(void);
+         if (android_dockly_confirm_quit())
+            trig_quit_key = false;
+      }
+#endif
       if (RUNLOOP_TIME_TO_EXIT(trig_quit_key))
       {
          bool quit_runloop           = false;

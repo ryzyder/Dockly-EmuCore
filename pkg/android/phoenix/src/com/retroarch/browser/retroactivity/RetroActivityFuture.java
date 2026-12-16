@@ -78,6 +78,9 @@ public final class RetroActivityFuture extends RetroActivityCamera {
 
     // Dockly EmuCore: ROM por content:// -> copia local, antes de que el código nativo lea el intent.
     RomResolver.resolve(this, getIntent(), true);
+    // Dockly EmuCore: shader Zadark HD empaquetado -> carpeta privada.
+    ShaderInstaller.install(this);
+    DocklyQuit.remember(getIntent());
 
     super.onCreate(savedInstanceState);
     
@@ -101,12 +104,18 @@ public final class RetroActivityFuture extends RetroActivityCamera {
     quitfocus = getIntent().hasExtra("QUITFOCUS");
   }
 
+  // Llamado desde el código nativo (platform_unix.c) cuando se pide salir.
+  public boolean dockly_confirmQuit() {
+    return DocklyQuit.confirm(this);
+  }
+
   @Override
   public void onNewIntent(Intent intent) {
     super.onNewIntent(intent);
 
     // Dockly EmuCore: ROM por content:// -> copia local (sin borrar la del juego en curso).
     RomResolver.resolve(this, intent, false);
+    DocklyQuit.remember(intent);
 
     // Extract game parameters from new intent
     String newRom = intent.getStringExtra("ROM");

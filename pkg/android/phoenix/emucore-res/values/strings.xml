@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="emucore_quit_title">Quit the game?</string>
+    <string name="emucore_quit_message">Your progress is saved and you go back to Dockly.</string>
+    <string name="emucore_quit_yes">Quit</string>
+    <string name="emucore_quit_no">Keep playing</string>
+</resources>

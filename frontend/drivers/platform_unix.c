@@ -2266,6 +2266,32 @@ void android_show_saf_tree_picker(void)
 }
 #endif
 
+#ifdef DOCKLY_EMUCORE
+/* Dockly EmuCore: la salida pasa por un dialogo nativo de Java. */
+bool android_dockly_confirm_quit(void)
+{
+   JNIEnv *env;
+   jclass cls;
+   jmethodID mid  = NULL;
+   jboolean shown = JNI_FALSE;
+
+   if (!g_android || !g_android->activity)
+      return false;
+   env = jni_thread_getenv();
+   if (!env)
+      return false;
+   GET_OBJECT_CLASS(env, cls, g_android->activity->clazz);
+   if (!cls)
+      return false;
+   GET_METHOD_ID(env, mid, cls, "dockly_confirmQuit", "()Z");
+   (*env)->DeleteLocalRef(env, cls);
+   if (!mid)
+      return false;
+   CALL_BOOLEAN_METHOD(env, shown, g_android->activity->clazz, mid);
+   return shown == JNI_TRUE;
+}
+#endif
+
 /*
  * Class:     com_retroarch_browser_retroactivity_RetroActivityCommon
  * Method:    safTreeAdded

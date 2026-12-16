@@ -81,8 +81,8 @@ android {
     emucore {
       applicationId 'com.dockly.emucore'
       minSdkVersion 26
-      versionCode 1
-      versionName "0.0.1"
+      versionCode 2
+      versionName "0.0.2"
       resValue "string", "app_name", "Dockly EmuCore"
       buildConfigField "boolean", "PLAY_STORE_BUILD", "false"
 
@@ -189,8 +189,9 @@ android {
     }
     emucore {
       java.srcDirs += ['../play-core-stub']
-      res.srcDirs = ['res', 'res64']
+      res.srcDirs = ['res', 'emucore-res']
       jniLibs.srcDir 'emucore-libs'
+      assets.srcDir 'emucore-assets'
     }
     ra32 {
       java.srcDirs += ['../play-core-stub']

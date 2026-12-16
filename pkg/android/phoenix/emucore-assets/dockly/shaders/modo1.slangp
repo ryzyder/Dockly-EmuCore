@@ -1,0 +1,23 @@
+shaders = 3
+
+shader0 = zadark-hd/zhd-xbr.slang
+filter_linear0 = false
+scale_type0 = source
+scale0 = 4.0
+
+shader1 = zadark-hd/zhd-cas.slang
+filter_linear1 = false
+scale_type1 = source
+scale1 = 1.0
+
+shader2 = zadark-hd/zhd-tex.slang
+filter_linear2 = true
+scale_type2 = viewport
+scale2 = 1.0
+
+parameters = "ZHD_BORDES;ZHD_VIVO;ZHD_TEXTURA;ZHD_NITIDEZ;ZHD_BRILLO"
+ZHD_BORDES = "2.0"
+ZHD_VIVO = "2.0"
+ZHD_TEXTURA = "3.0"
+ZHD_NITIDEZ = "60.0"
+ZHD_BRILLO = "22.0"
