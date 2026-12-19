@@ -24,3 +24,12 @@ gradle assembleEmucoreRelease    # con -PRELEASE_STORE_FILE, -PRELEASE_STORE_PAS
 ```
 
 Dockly lanza el juego con un intent explícito a `com.dockly.emucore/com.retroarch.browser.retroactivity.RetroActivityFuture`, con los extras `ROM`, `LIBRETRO` (ruta del núcleo en `nativeLibraryDir`) y `CONFIGFILE`, y el juego como `data` con `FLAG_GRANT_READ_URI_PERMISSION`.
+
+## Usar EmuCore con otro launcher (permiso de firma)
+
+EmuCore solo acepta ser abierto por apps firmadas con la misma llave que él, mediante el permiso
+`com.dockly.emucore.permission.LAUNCH` (`protectionLevel="signature"`, exigido con `android:permission`
+en la actividad y su alias). Si quieres usar EmuCore con tu propio launcher, **debes cambiar ese permiso**:
+renómbralo (y el paquete, si vas a publicar tu propia variante) en `AndroidManifest.xml`, declara el mismo
+`uses-permission` en tu launcher y firma ambas apps con la misma llave. Con la llave de Dockly, otro launcher
+no podrá abrirlo.

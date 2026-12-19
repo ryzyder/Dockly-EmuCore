@@ -129,3 +129,6 @@ Con la CLI de GitHub (`gh auth login` en el PC nuevo). Convención de commits: m
 
 RetroArch GPLv3; núcleos: fceumm GPL-2.0+, gambatte GPL-2.0, mgba MPL-2.0, **snes9x y genesis_plus_gx no comercial**
 (EmuCore debe seguir siendo gratuito); shader Zadark HD MIT (xBR © Hyllian, CAS © AMD, ambos MIT).
+
+> Nota: quien quiera usar EmuCore con otro launcher debe cambiar el permiso de firma
+> (`com.dockly.emucore.permission.LAUNCH`) y firmar ambas apps con la misma llave; ver DOCKLY-EMUCORE.md.
