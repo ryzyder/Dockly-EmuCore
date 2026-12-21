@@ -81,8 +81,8 @@ android {
     emucore {
       applicationId 'com.dockly.emucore'
       minSdkVersion 26
-      versionCode 2
-      versionName "0.0.2"
+      versionCode 3
+      versionName "0.0.3"
       resValue "string", "app_name", "Dockly EmuCore"
       buildConfigField "boolean", "PLAY_STORE_BUILD", "false"
 

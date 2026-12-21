@@ -16,6 +16,10 @@
     <!-- Android 6-12 -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <!-- Dockly EmuCore: solo apps firmadas con la misma llave que EmuCore pueden abrirlo.
+         Si usas EmuCore con OTRO launcher, cambia el nombre de este permiso (y el de uses-permission en tu launcher)
+         y firma ambas apps con la misma llave. -->
+    <permission android:name="${applicationId}.permission.LAUNCH" android:protectionLevel="signature" />
     <application
 	android:allowNativeHeapPointerTagging="false"
         android:name="com.retroarch.playcore.RetroArchApplication"
@@ -33,7 +37,7 @@
         <!-- Dockly EmuCore: núcleos incluidos (archivos lib<nombre>_libretro_android.so en emucore-libs). Dockly los lee de aquí. -->
         <meta-data android:name="dockly.emucore.cores" android:value="fceumm,snes9x,gambatte,mgba,genesis_plus_gx" />
         <meta-data android:name="dockly.emucore.api" android:value="1" />
-        <activity android:name="com.retroarch.browser.retroactivity.RetroActivityFuture" android:exported="true" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|density|colorMode|layoutDirection" android:theme="@android:style/Theme.NoTitleBar.Fullscreen" android:launchMode="singleInstance">
+        <activity android:name="com.retroarch.browser.retroactivity.RetroActivityFuture" android:exported="true" android:permission="${applicationId}.permission.LAUNCH" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|density|colorMode|layoutDirection" android:theme="@android:style/Theme.NoTitleBar.Fullscreen" android:launchMode="singleInstance">
             <meta-data android:name="android.app.lib_name" android:value="retroarch-activity" />
             <meta-data android:name="android.app.func_name" android:value="ANativeActivity_onCreate" />
         </activity>
@@ -42,6 +46,7 @@
              resolving while starting the native activity directly. -->
         <activity-alias android:name="com.retroarch.browser.mainmenu.MainMenuActivity"
             android:targetActivity="com.retroarch.browser.retroactivity.RetroActivityFuture"
+            android:permission="${applicationId}.permission.LAUNCH"
             android:exported="true">
                 <!-- NativeActivity resolves its library from the launched
                      component's own meta-data; an alias does not inherit
