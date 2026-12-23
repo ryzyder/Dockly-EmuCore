@@ -3,14 +3,20 @@
 Fork de [RetroArch](https://github.com/libretro/RetroArch) que sirve de complemento de emulación a [Dockly Launcher](https://github.com/ryzyder/Dockly-Launcher). Licencia GPLv3, igual que RetroArch (ver `COPYING`).
 
 - **Base:** RetroArch `8bf77ba4078efac52d5245f6f6fe54ea28d6a1e9` (2026-12-16). El historial anterior no se incluye; está en el repositorio original.
-- **Paquete:** `com.dockly.emucore`, versión `0.0.1`, minSdk 26 (Android TV 8 en adelante y Google TV), `arm64-v8a` y `armeabi-v7a`.
+- **Paquete:** `com.dockly.emucore`, versión `0.0.4`, minSdk 26 (Android TV 8 en adelante y Google TV), `arm64-v8a` y `armeabi-v7a`.
 
 ## Cambios sobre RetroArch (todo en `pkg/android/phoenix`)
 - Sabor `emucore` en `build.gradle` (paquete, versión, arquitecturas y carpeta de núcleos `emucore-libs`).
 - `AndroidManifest.xml`: meta-data `dockly.emucore.cores` y `dockly.emucore.api`, que Dockly lee para saber qué núcleos trae.
 - `RomResolver.java` (nuevo) y `RetroActivityFuture.java`: si el extra `ROM` llega como `content://`, el juego se copia a la caché de EmuCore y se usa esa ruta. Así no hace falta permiso de almacenamiento (Android 11 o superior).
 
-Pendiente: quitar funciones de RetroArch para aligerarlo, menú oculto, confirmación de salida con Select+Start, shader con Select+R2 y permiso de firma para que solo Dockly pueda abrirlo.
+## Perfiles y descargas temporales
+
+La API 2 admite el identificador opcional `DOCKLY_PROFILE` de 32 dígitos hexadecimales en minúsculas. Sin identificador se conservan los directorios originales. Con identificador, EmuCore separa los guardados y estados en `files/players/<id>/saves` y `files/players/<id>/states`.
+
+Para una sesión temporal el launcher escribe mediante `content://com.dockly.emucore.session/<identificador aleatorio>/<nombre>` con el permiso de firma. Entrega esa URI en `DOCKLY_TEMP` y su tamaño como long en `DOCKLY_BYTES`. Al cancelar llama a delete sobre la misma URI. EmuCore utiliza el archivo directamente, lo retira al cerrar y recoge los restos de procesos interrumpidos al iniciar otra descarga temporal. El nombre del archivo y el núcleo deben coincidir en los dos modos para reutilizar la partida.
+
+Hay que guardar dentro del juego. Select + Start permite confirmar la salida. El volcado periódico de SRAM depende del núcleo y del juego.
 
 ## Núcleos
 No se incluyen en el repositorio. Se colocan en `pkg/android/phoenix/emucore-libs/<abi>/lib<núcleo>_libretro_android.so` antes de compilar: `fceumm`, `snes9x`, `gambatte`, `mgba` y `genesis_plus_gx` (compilaciones de `buildbot.libretro.com`, `nightly/android/latest/<abi>`). Cada núcleo tiene su propia licencia.

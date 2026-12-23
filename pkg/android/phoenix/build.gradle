@@ -25,6 +25,42 @@ allprojects {
 apply plugin: 'com.android.application'
 apply from: 'native-build-jobs.gradle'
 
+// The prebuilt cores use 16 KiB LOAD alignment but some linkers leave a 4 KiB
+// RELRO tail. Extend only zero padding, never code, data or the input binaries.
+def stageEmucoreLibs = tasks.register('stageEmucoreLibs', Sync) {
+  from 'emucore-libs'
+  into layout.buildDirectory.dir('generated/emucore-libs')
+  doLast {
+    fileTree(destinationDir).matching { include 'arm64-v8a/*.so' }.each { lib ->
+      def bytes = java.nio.ByteBuffer.wrap(lib.bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+      if (bytes.getInt(0) != 0x464c457f || bytes.get(4) != 2 || bytes.get(5) != 1 ||
+          bytes.getShort(18) != 183 || bytes.getShort(54) != 56)
+        throw new GradleException("Expected AArch64 ELF in " + lib.name)
+      int table = Math.toIntExact(bytes.getLong(32))
+      def headers = (0..<bytes.getShort(56)).collect { table + it * 56 }
+      def loads = headers.findAll { bytes.getInt(it) == 1 }
+      headers.findAll { bytes.getInt(it) == 0x6474e552 }.each { relro ->
+        long start = bytes.getLong(relro + 16)
+        long size = bytes.getLong(relro + 40)
+        long end = start + size
+        long aligned = (end + 16383L) & -16384L
+        if (aligned != end) {
+          def segment = loads.find { bytes.getLong(it + 16) == start &&
+            bytes.getLong(it + 40) == size && bytes.getLong(it + 32) <= size &&
+            bytes.getLong(it + 48) >= 16384L }
+          def overlap = loads.any { it != segment && bytes.getLong(it + 16) < aligned &&
+            bytes.getLong(it + 16) + bytes.getLong(it + 40) > end }
+          if (segment == null || overlap)
+            throw new GradleException("Rebuild with 16 KiB common page size: " + lib.name)
+          bytes.putLong(segment + 40, aligned - start)
+          bytes.putLong(relro + 40, aligned - start)
+          lib.bytes = bytes.array()
+        }
+      }
+    }
+  }
+}
+
 android {
   namespace "com.retroarch"
 
@@ -81,8 +117,8 @@ android {
     emucore {
       applicationId 'com.dockly.emucore'
       minSdkVersion 26
-      versionCode 3
-      versionName "0.0.3"
+      versionCode 4
+      versionName "0.0.4"
       resValue "string", "app_name", "Dockly EmuCore"
       buildConfigField "boolean", "PLAY_STORE_BUILD", "false"
 
@@ -190,7 +226,7 @@ android {
     emucore {
       java.srcDirs += ['../play-core-stub']
       res.srcDirs = ['res', 'emucore-res']
-      jniLibs.srcDir 'emucore-libs'
+      jniLibs.srcDir layout.buildDirectory.dir('generated/emucore-libs').get().asFile
       assets.srcDir 'emucore-assets'
     }
     ra32 {
@@ -236,6 +272,10 @@ android {
       }
     }
   }
+}
+
+tasks.matching { it.name.startsWith('mergeEmucore') && it.name.endsWith('JniLibFolders') }.configureEach {
+  dependsOn stageEmucoreLibs
 }
 
 def playFeatureDelivery = 'com.google.android.play:feature-delivery:2.1.0'

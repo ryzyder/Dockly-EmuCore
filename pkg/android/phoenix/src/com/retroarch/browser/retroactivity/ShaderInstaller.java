@@ -21,7 +21,7 @@ final class ShaderInstaller {
 
   private ShaderInstaller() {}
 
-  static void install(Context ctx) {
+  static void install(Context ctx, android.content.Intent intent) {
     try {
       File base = ctx.getExternalFilesDir(null);
       if (base == null) base = ctx.getFilesDir();
@@ -32,7 +32,12 @@ final class ShaderInstaller {
       // Select (botón 109) + R2 (105) = siguiente modo del shader. Se aplica en cada arranque
       // porque RetroArch reescribe retroarch.cfg al salir.
       boolean strong = isStrongDevice(ctx);
-      applyConfig(new File(base, "retroarch.cfg"), new String[][] {
+      String player = intent.getStringExtra("DOCKLY_PROFILE");
+      File config = player != null && player.matches("[a-f0-9]{32}")
+          ? new File(new File(new File(ctx.getFilesDir(), "players"), player), "retroarch.cfg")
+          : new File(base, "retroarch.cfg");
+      applyConfig(config, new String[][] {
+        {"autosave_interval", "5"},
         {"input_enable_hotkey_btn", "109"},
         {"input_shader_next_btn", "105"},
         {"input_exit_emulator_btn", "108"},   // Select+Start -> confirmar salida

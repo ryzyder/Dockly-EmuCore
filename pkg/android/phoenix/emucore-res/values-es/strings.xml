@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="emucore_quit_title">¿Salir del juego?</string>
-    <string name="emucore_quit_message">Se guarda la partida y vuelves a Dockly.</string>
+    <string name="emucore_quit_message">Asegúrate de guardar el progreso en el juego antes de salir.</string>
     <string name="emucore_quit_yes">Salir</string>
     <string name="emucore_quit_no">Seguir jugando</string>
+  <string name="emucore_session_error">No se pudo abrir la partida. Revisa el espacio disponible.</string>
 </resources>

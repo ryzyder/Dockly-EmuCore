@@ -77,9 +77,17 @@ public final class RetroActivityFuture extends RetroActivityCamera {
       getIntent().removeExtra("VULKAN_DRIVER");
 
     // Dockly EmuCore: ROM por content:// -> copia local, antes de que el código nativo lea el intent.
+    if (!SessionProvider.prepare(this, getIntent())) {
+      getIntent().removeExtra("ROM");
+      getIntent().removeExtra("LIBRETRO");
+      super.onCreate(savedInstanceState);
+      android.widget.Toast.makeText(this, "EmuCore · " + getString(getResources().getIdentifier("emucore_session_error", "string", getPackageName())), android.widget.Toast.LENGTH_LONG).show();
+      finish();
+      return;
+    }
     RomResolver.resolve(this, getIntent(), true);
     // Dockly EmuCore: shader Zadark HD empaquetado -> carpeta privada.
-    ShaderInstaller.install(this);
+    ShaderInstaller.install(this, getIntent());
     DocklyQuit.remember(getIntent());
 
     super.onCreate(savedInstanceState);
@@ -114,6 +122,7 @@ public final class RetroActivityFuture extends RetroActivityCamera {
     super.onNewIntent(intent);
 
     // Dockly EmuCore: ROM por content:// -> copia local (sin borrar la del juego en curso).
+    if (!SessionProvider.prepare(this, intent)) return;
     RomResolver.resolve(this, intent, false);
     DocklyQuit.remember(intent);
 
@@ -130,13 +139,15 @@ public final class RetroActivityFuture extends RetroActivityCamera {
     
     
     // Check if we're trying to launch different content
-    if ((newRom != null && !newRom.equals(currentRom)) ||
+    if (!android.text.TextUtils.equals(currentIntent.getStringExtra("DOCKLY_PROFILE"), intent.getStringExtra("DOCKLY_PROFILE")) ||
+        (newRom != null && !newRom.equals(currentRom)) ||
         (newCore != null && !newCore.equals(currentCore)) ||
         // Safe start: the Vulkan driver is chosen when the process starts
         (newVulkanDriver != null && !newVulkanDriver.equals(currentVulkanDriver))) {
       // Different game content - start fresh instance then exit
       Intent restartIntent = new Intent(intent);
       restartIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+      SessionProvider.finishSession(this, currentIntent);
       startActivity(restartIntent);
       System.exit(0);
     } else {
@@ -279,12 +290,16 @@ public final class RetroActivityFuture extends RetroActivityCamera {
   public void onStop() {
     super.onStop();
 
-    // If QUITFOCUS parameter was set then completely exit RetroArch when focus is lost
-    if (quitfocus) System.exit(0);
+    // Let the native destroy callback flush SRAM before process shutdown.
+    if (quitfocus && !isChangingConfigurations()) {
+      SessionProvider.finishSession(this, getIntent());
+      if (!isFinishing()) finish();
+    }
   }
 
   @Override
   public void onDestroy() {
+    if (!isChangingConfigurations()) SessionProvider.finishSession(this, getIntent());
     super.onDestroy();
     isRunning = false;
   }
